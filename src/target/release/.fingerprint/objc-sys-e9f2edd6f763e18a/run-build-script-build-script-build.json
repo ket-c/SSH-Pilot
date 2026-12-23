@@ -1,0 +1,1 @@
+{"rustc":11722972603611519644,"features":"","declared_features":"","target":0,"profile":0,"path":0,"deps":[[6452682797676277333,"build_script_build",false,15266731379073773626]],"local":[{"RerunIfChanged":{"output":"release/build/objc-sys-e9f2edd6f763e18a/output","paths":["build.rs"]}}],"rustflags":[],"config":0,"compile_kind":0}

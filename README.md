@@ -1,90 +1,49 @@
 # SSHPilot
 
-SSHPilot is a Tauri 2 desktop application for routing local development traffic through an SSH server, using the Stitch TunnelVault UI export as the visual source of truth.
-
-## Stack
-
-- Tauri 2 desktop shell
-- Vue 3, TypeScript, Vite
-- Pinia stores and Vue Router
-- Tailwind CSS with Stitch design tokens
-- Rust backend with modular commands, SSH, tunnel, routing, credentials, database, logging, and platform layers
-- SQLite for local profiles/settings/history
-- System OpenSSH authentication via SSH agent, macOS Keychain, or a selected private key
-
-## Project Structure
-
-```text
-src/
-  assets/              Global CSS and design-system styles
-  components/
-    layout/            Sidebar and top bar shell
-    tunnel/            Tunnel, profile, routing, logs, and status components
-    ui/                Generic panel/status primitives
-  layouts/             Routed app layout
-  router/              Vue Router setup
-  services/            Tauri command/event bridge
-  stores/              Pinia stores for connection, servers, routing, settings, logs
-  types/               Shared TypeScript models
-  utils/               Formatting helpers
-  views/               Dashboard, Servers, ServerForm, Routing, Dev Tools, Logs, Settings, Onboarding
-
-src-tauri/
-  migrations/          SQLite migrations
-  src/
-    commands/          Tauri command handlers
-    credentials/       Secure credential abstraction
-    database/          SQLite access and repositories
-    errors/            Typed backend errors
-    logs/              Structured log buffer
-    models/            Serializable Rust response models
-    platform/          macOS, Linux, Windows networking boundaries
-    routing/           RoutingBackend trait and manager
-    ssh/               OpenSSH integration boundaries
-    tunnel/            TunnelBackend trait, manager, sshuttle MVP backend
-```
+SSHPilot is a native Rust desktop app for routing selected local traffic through an SSH server. The UI is built with egui/eframe; it starts directly as a desktop binary and does not need Tauri, a WebView, Vue, Node.js, or a JavaScript runtime.
 
 ## Development
 
-```bash
-npm install
-npm run build
-cd src-tauri
-cargo check
+```sh
+cargo run
 ```
 
-For interactive development:
+Build an optimized binary with:
 
-```bash
-npm run tauri:dev
+```sh
+cargo build --release
 ```
 
-## Packaging
+On macOS, package an `.app` bundle and DMG with:
 
-The macOS package includes its own pinned Python runtime and sshuttle installation. Prepare the runtime and build the installer with:
-
-```bash
-npm run tauri:build
+```sh
+sh scripts/prepare-bundled-runtime.sh
+sh scripts/package-macos.sh
+sh scripts/create-macos-dmg.sh
 ```
 
-`tauri:build` runs `scripts/prepare-bundled-runtime.sh`, verifies the downloaded Python archive against the release checksum, installs the pinned sshuttle version into it, and bundles the resulting runtime as a Tauri resource. It then creates a DMG without Finder automation so packaging also works in headless build environments. The remote SSH server still needs Python 3.9 or newer, as required by sshuttle.
+The bundled Python runtime is verified against the upstream checksum and contains the pinned sshuttle release. The same Rust binary can be built for Windows and Linux with their respective Rust targets and native system libraries installed; packaging for those systems remains platform specific.
 
-## Stitch Import Guidance
+## Features
 
-The Stitch export lives outside the repo at `/Users/k-w-a-k-u/Downloads/stitch_ssh_pilot`. Each screen has `code.html` and `screen.png`. The implementation should continue to use those files as reference material, then refactor each screen into Vue SFCs instead of copying full HTML pages into a single component.
+- Dashboard and SSH tunnel profile management
+- SSH agent and private-key authentication, profile testing, connection and reconnect handling
+- All traffic, IP, subnet, domain, and hybrid routing configuration
+- Public IP, endpoint, and DNS diagnostics
+- Structured activity logs with JSON export
+- Launch-at-login and public-IP verification settings
+- SQLite persistence and native file pickers
 
-Current recreated screens:
+## Data compatibility
 
-- Dashboard
-- SSH Tunnels
-- New SSH Tunnel
-- Routing Configuration
-- Developer Tools
-- Logs
-- Settings
-- Onboarding
+The native app keeps the identifier `com.sshpilot.app` and opens the existing SQLite database without conversion:
 
-## Backend Status
+- macOS: `~/Library/Application Support/com.sshpilot.app/sshpilot.sqlite`
+- Windows: `%APPDATA%\com.sshpilot.app\sshpilot.sqlite`
+- Linux: `$XDG_DATA_HOME/com.sshpilot.app/sshpilot.sqlite` (or `~/.local/share/com.sshpilot.app/sshpilot.sqlite`)
 
-The backend currently provides the production-oriented module structure and command surface. The tunnel manager uses an MVP placeholder `SshuttleBackend` that tracks state through the same trait that a real process-managed sshuttle backend will implement next. Routing and privileged networking are similarly isolated behind `RoutingBackend` so platform-specific implementations can be added without changing the Vue frontend.
-# SSH-Pilot
+## Implementation notes
+
+The database repositories, models, SSH client, sshuttle process backend, routing backend, and platform launch-at-login integrations are Rust code reused by the native UI. Async SSH and network operations run on Tokio workers. Native dialogs use `rfd`.
+
+The app uses a native dark theme with monospace typography, sidebar navigation, a resizable window sized to 60% of the monitor, profile table/forms, routing controls, diagnostics, and logs. Tray behavior and a signed installer still require platform-specific implementation/verification.

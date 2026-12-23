@@ -1,1 +1,0 @@
-{"default":{"identifier":"default","description":"Default application permissions","local":true,"windows":["main"],"permissions":["core:default","dialog:default","fs:default","log:default","opener:default","process:default","shell:default"]}}

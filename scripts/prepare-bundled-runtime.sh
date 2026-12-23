@@ -2,7 +2,7 @@
 set -eu
 
 PROJECT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-RUNTIME_DIR="$PROJECT_DIR/src-tauri/resources/runtime"
+RUNTIME_DIR="$PROJECT_DIR/src/resources/runtime"
 PYTHON_RELEASE="20260510"
 PYTHON_VERSION="3.10.20"
 SSHUTTLE_VERSION="1.3.2"

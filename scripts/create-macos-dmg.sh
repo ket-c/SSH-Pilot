@@ -2,8 +2,9 @@
 set -eu
 
 PROJECT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-APP_PATH="$PROJECT_DIR/src-tauri/target/release/bundle/macos/SSHPilot.app"
-DMG_DIR="$PROJECT_DIR/src-tauri/target/release/bundle/dmg"
+TARGET_DIR="${CARGO_TARGET_DIR:-$PROJECT_DIR/target}"
+APP_PATH="$TARGET_DIR/release/bundle/macos/SSHPilot.app"
+DMG_DIR="$TARGET_DIR/release/bundle/dmg"
 DMG_PATH="$DMG_DIR/SSHPilot_0.1.0_aarch64.dmg"
 
 if [ "$(uname -s)" != "Darwin" ]; then
